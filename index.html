@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NovaSkill: отчёт по отделу продаж</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--o:#ff4d00;--p:#ffd9cb;--ink:#16171a;--m:#6f727a;--l:#ececee;--bg:#f6f6f7}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#e9e9eb;color:var(--ink);font:14px/1.5 Manrope,system-ui,sans-serif}
+.app{max-width:1180px;margin:24px auto;background:#fff;border-radius:22px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px;padding:10px}
+nav{padding:14px 8px}nav b{font-size:18px;display:block;margin-bottom:24px}
+nav a{display:block;padding:9px 12px;color:var(--m);text-decoration:none;border-left:3px solid transparent}
+nav a:hover,nav a:focus{color:var(--ink);border-color:var(--o)}
+main{background:var(--bg);border-radius:16px;padding:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+header,.full{grid-column:1/-1}.two{grid-column:span 2}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:26px;font-weight:600;margin:0;line-height:1.25}h2{font-size:17px;font-weight:600;margin:0 0 12px}
+.c{background:#fff;border-radius:16px;padding:18px;scroll-margin-top:10px}
+.v{font-size:38px;font-weight:700;letter-spacing:-1px}.s,small{color:var(--m);font-size:12px}
+hr{border:0;border-top:1px solid var(--l)}
+button{font:inherit;border:0;border-radius:30px;padding:8px 16px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+.cta{background:var(--o);color:#fff;font-weight:600}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.chart{display:flex;gap:8%;height:210px;margin-top:16px;border-bottom:1px solid var(--l);padding:0 4%}
+.mo{flex:1;display:flex;gap:6px;align-items:flex-end}
+.col{flex:1;text-align:center;font-weight:600;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.col i{display:block;border-radius:8px 8px 3px 3px;background:repeating-linear-gradient(45deg,#e4e4e7 0 4px,#f5f5f6 4px 8px)}
+.on .col i{background:var(--o)}.on .col+.col i{background:#ffb297}
+.ax{display:flex;justify-content:space-around;margin-top:6px}
+svg{display:block;width:100%;max-width:260px;margin:auto}
+.pct{text-align:center;font-size:34px;font-weight:700;margin-top:-52px}
+input[type=range]{width:100%;accent-color:var(--o)}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 6px;text-align:left;border-bottom:1px solid var(--l)}th{font-weight:500;color:var(--m)}td+td,th+th{text-align:right}
+.tag{display:inline-block;border:1px solid;border-radius:20px;padding:0 10px;font-size:12px;font-weight:600}
+.track{background:var(--bg);border-radius:8px;margin:4px 0 12px}.track i{display:block;height:16px;border-radius:8px;background:var(--o);transition:width .3s}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.g b{display:block;font-size:22px}
+@media(max-width:860px){.app{margin:0;border-radius:0;grid-template-columns:minmax(0,1fr);padding:8px}nav{display:flex;flex-wrap:wrap;gap:2px;padding:6px}nav b{width:100%;margin:0}nav a{padding:6px 8px}main{grid-template-columns:minmax(0,1fr);padding:8px}.two{grid-column:auto}.v{font-size:32px}}
+#up{position:fixed;z-index:10;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:44px;height:44px;padding:0;border-radius:50%;background:var(--o);color:#fff;font-size:22px;box-shadow:0 4px 14px #0003}#up[hidden]{display:none}
+</style></head><body><div class="app">
+<nav><b>NovaSkill</b><a href="#sum">Решение</a><a href="#dyn">Динамика</a><a href="#team">Загрузка</a><a href="#speed">Скорость</a><a href="#fun">Воронка</a><a href="#plan">План</a></nav>
+<main>
+<header id="sum"><div><h1>Свой отдел продаж: переходить поэтапно</h1><span class="s">Июнь–август 2026. Данные условные.</span></div><button class="cta" id="rec">Показать рекомендацию</button></header>
+<div class="c"><h2>Нужно в смене</h2><div class="v">7</div><hr><span class="s">48 ч / 7 ч, округлено вверх</span></div>
+<div class="c"><h2>Базовый штат 5/2</h2><div class="v">10</div><hr><span class="s">7 × 7 дней / 5 смен</span></div>
+<div class="c"><h2>Штат с резервом</h2><div class="v">12</div><hr><span class="s">10 + 20 % (наше допущение)</span></div>
+
+<section class="c two" id="dyn"><div class="top"><h2>Поток обращений в день</h2><div id="months"></div></div>
+<div class="v" id="warm"></div><span class="s" id="sub"></span>
+<div class="chart" id="chart"></div><div class="ax s"><span>Июнь</span><span>Июль</span><span>Август</span></div>
+<small>Левый столбец: тёплые контакты, правый: горячие заявки.</small></section>
+
+<section class="c" id="team"><h2>Загрузка команды</h2>
+<svg viewBox="0 0 200 110" aria-hidden="true"><path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#ececee" stroke-width="22"/><path id="arc" d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#ff4d00" stroke-width="22" pathLength="100"/></svg>
+<div class="pct" id="pct"></div><p class="s" style="text-align:center;margin-top:0">загрузка от 7 полезных часов на человека</p>
+<label for="n">Менеджеров в смене: <b id="nv"></b></label><input type="range" id="n" min="3" max="14" value="7">
+<div id="status" aria-live="polite"></div></section>
+
+<section class="c two" id="speed"><h2>Скорость обработки</h2>
+<table><tr><th>Показатель</th><th>Значение</th></tr>
+<tr><td>Медиана первого касания</td><td>8 ч 40 мин</td></tr>
+<tr><td>Ответ за 15 минут</td><td>6 %</td></tr>
+<tr><td>Ответ за 3 рабочих часа</td><td>34 %</td></tr>
+<tr><td>Сначала отвечает только автоматика</td><td>65 %</td></tr></table></section>
+<section class="c"><h2>Пики нагрузки</h2><div class="v">64 %</div><span class="s">контактов приходят с 18:30 до 22:30</span><div class="track"><i style="width:64%"></i></div>
+Запуск обычно длится 2 дня: в среднем 420 контактов, максимум 690. Горячих заявок в пике 86.</section>
+
+<section class="c full" id="fun"><div class="top"><h2>Воронка на 100 обращений</h2><div id="ftabs"></div></div><div id="funnel"></div></section>
+
+<section class="c full" id="plan"><div class="top"><h2>Решение и план перехода</h2><button id="toggle" aria-expanded="false">Раскрыть план</button></div>
+<div id="body" hidden>
+<p>Поток вырос на 91 %, а за 15 минут отвечают только на 6 %. У подрядчика в смене 9,2 человека при расчётных 7, поэтому менять нужно и график, и процессы.</p>
+<ol><li>Набрать ядро команды для вечерних горячих заявок.</li><li>Довести штат до 10, затем до 12 и забрать весь поток. Вечером нужно около 8 человек одновременно.</li><li>В запуск постоянной команды не хватит: по оценке нужно от 17 до 27 человек в день, поэтому пики закрываем временным усилением, например силами подрядчика.<br><small>Как посчитано: 48 ч на 176 контактов и 7 полезных часов на менеджера. Средний запуск: 420 × 48 / 176 / 7 = 16,4, то есть 17 человек. Максимальный: 690 × 48 / 176 / 7 = 26,9, то есть 27. Это оценка при той же трудоёмкости одного контакта, что и в обычный день. По пику горячих заявок получается около 33 человек.</small></li></ol>
+<p>До окончательного решения сравнить затраты: данных о них в задании нет.</p></div></section>
+
+<section class="c full"><h2>Подрядчик сейчас и допущения</h2><div class="g">
+<div><b>12</b><span class="s">менеджеров в штате</span></div><div><b>9,2</b><span class="s">в смене</span></div><div><b>96</b><span class="s">попыток звонка в день на человека</span></div><div><b>118</b><span class="s">сообщений в день на человека</span></div><div><b>128 мин</b><span class="s">телефон с гудками</span></div><div><b>6,2 ч</b><span class="s">зафиксированная активность</span></div></div>
+<p><small>48 ч отнесены к августу. Нагрузка других месяцев, вечера и запусков оценена пропорционально контактам. Резерв 20 % принят нами. Статус слайдера: сравнение с расчётной потребностью. Резерв не покрывает пики запусков.</small></p></section>
+</main></div>
+<button id="up" type="button" aria-label="Наверх" title="Наверх" hidden>↑</button>
+<script>
+const $=i=>document.getElementById(i);
+const M=[['Июнь',92,9],['Июль',127,14],['Август',176,18]];
+const F={'Тёплые контакты':[100,64,18,7],'Горячие заявки':[100,82,61,43]};
+const S=['Все обращения','Начали диалог','Заказ или внесли деньги','Полностью оплатили за 14 дней'];
+const f=x=>x.toFixed(1).replace('.',',');
+let m=2,k='Тёплые контакты';
+function tabs(el,a,c,cb){el.innerHTML='';a.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i===c);b.onclick=()=>cb(i);el.append(b)})}
+function month(){
+tabs($('months'),M.map(x=>x[0]),m,i=>{m=i;month();load()});
+const[,w,h]=M[m];$('warm').textContent=w;
+$('sub').textContent=`тёплых контактов, ${h} горячих заявок, 1 горячая на ${f(w/h)} тёплых`;
+const col=v=>`<div class="col">${v}<i style="height:${v/176*85}%"></i></div>`;
+$('chart').innerHTML=M.map((x,i)=>`<div class="mo ${i===m?'on':''}" style="height:100%">${col(x[1])}${col(x[2])}</div>`).join('')}
+function load(){
+const n=+$('n').value,H=48*M[m][1]/176,per=H/n,u=per/7*100;
+$('nv').textContent=n;$('pct').textContent=Math.round(u)+' %';
+$('arc').style.strokeDasharray=Math.min(u,100)+' 100';
+const st=n<Math.ceil(H/7)?['Дефицит','#c92a0c']:n===Math.ceil(H/7)?['Баланс','#137a43']:['Резерв','#2458b8'];
+$('status').innerHTML=`<span class="tag" style="color:${st[1]}">${st[0]}</span> ${f(per)} ч и ${f(M[m][1]/n)} контакта на человека<br><small>${M[m][0]}: ${f(H)} ч работы. Нужно в смене: ${Math.ceil(H/7)}. Меньше: дефицит, больше: резерв.</small>`}
+function funnel(){
+const a=Object.keys(F);
+tabs($('ftabs'),a,a.indexOf(k),i=>{k=a[i];funnel()});
+$('funnel').innerHTML=F[k].map((v,i)=>`${S[i]}: <b>${v}</b><div class="track"><i style="width:${v}%"></i></div>`).join('')}
+function show(o){$('body').hidden=!o;$('toggle').setAttribute('aria-expanded',o);$('toggle').textContent=o?'Свернуть план':'Раскрыть план'}
+$('toggle').onclick=()=>show($('body').hidden);
+$('rec').onclick=()=>{show(true);$('plan').scrollIntoView()};
+$('n').oninput=load;
+month();load();funnel();
+const up=()=>{$('up').hidden=window.scrollY<300};
+addEventListener('scroll',up,{passive:true});up();
+$('up').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+</script></body></html>
